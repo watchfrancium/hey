@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rheinland Roleplay (RHRP) is a grounded, semi-serious German roleplay game set in authentic European towns, country roads, and border checkpoints.">
+  <meta name="keywords" content="Rheinland Roleplay, RHRP, German roleplay game, Emergency Hamburg, ERLC, Polizei roleplay, Zoll roleplay, European roleplay">
+  <meta name="theme-color" content="#171a1d">
+  <title>Rheinland Roleplay — Official Website</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #202326;
+      --ink-soft: #343a3e;
+      --paper: #f2f0eb;
+      --paper-light: #faf9f6;
+      --paper-dark: #e7e4dd;
+      --red: #b62d32;
+      --red-dark: #8e2026;
+      --muted: #747a7d;
+      --line: #d8d5ce;
+      --white: #fff;
+      --display: "Manrope", "Arial", sans-serif;
+      --body: "DM Sans", "Arial", sans-serif;
+      --content: 1240px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    ::selection { background: var(--red); color: white; }
+
+    /* Language selection */
+    #language-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #171a1d;
+      color: var(--white);
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    #language-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gate-shell { width: min(100%, 980px); }
+    .gate-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+      color: #aeb4b6;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .gate-mark { display: flex; align-items: center; gap: 11px; color: white; }
+    .mark-bars { display: flex; width: 23px; height: 23px; overflow: hidden; border: 1px solid rgba(255,255,255,.25); }
+    .mark-bars span { flex: 1; }
+    .mark-bars span:nth-child(1) { background: #25282a; }
+    .mark-bars span:nth-child(2) { background: var(--red); }
+    .mark-bars span:nth-child(3) { background: #d5ad42; }
+    .gate-main { padding: clamp(42px, 8vw, 86px) 0 0; }
+    .gate-kicker, .eyebrow {
+      color: var(--red);
+      font-size: .72rem;
+      line-height: 1.4;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .gate-kicker { color: #d96b6f; margin-bottom: 18px; }
+    .gate-title {
+      max-width: 760px;
+      font-family: var(--display);
+      font-size: clamp(2.4rem, 7vw, 5.3rem);
+      line-height: .99;
+      letter-spacing: -.065em;
+      font-weight: 800;
+    }
+    .gate-title span { color: #d96b6f; }
+    .gate-subtitle { margin-top: 22px; color: #b8bec0; font-size: 1rem; line-height: 1.7; }
+    .gate-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 48px;
+      border-top: 1px solid rgba(255,255,255,.2);
+      border-bottom: 1px solid rgba(255,255,255,.2);
+    }
+    .gate-option {
+      min-height: 116px;
+      padding: 24px 28px 24px 0;
+      border: 0;
+      background: transparent;
+      color: white;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      transition: background .2s ease, padding .2s ease;
+    }
+    .gate-option + .gate-option { border-left: 1px solid rgba(255,255,255,.2); padding-left: 28px; }
+    .gate-option:hover { background: rgba(255,255,255,.055); padding-left: 16px; }
+    .gate-option + .gate-option:hover { padding-left: 42px; }
+    .gate-option strong { display: block; font-family: var(--display); font-size: 1.55rem; letter-spacing: -.04em; }
+    .gate-option small { display: block; margin-top: 5px; color: #aeb4b6; font-size: .84rem; }
+    .gate-arrow { color: #d96b6f; font-size: 1.6rem; transition: transform .2s ease; }
+    .gate-option:hover .gate-arrow { transform: translateX(5px); }
+    .gate-foot { margin-top: 20px; color: #737b7e; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+
+    /* Header */
+    .site-header {
+      position: absolute;
+      z-index: 20;
+      top: 0; left: 0; right: 0;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(5vw, calc((100vw - var(--content)) / 2));
+      color: white;
+      border-bottom: 1px solid rgba(255,255,255,.2);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand .mark-bars { width: 24px; height: 26px; }
+    .brand-name {
+      font-family: var(--display);
+      font-size: .9rem;
+      font-weight: 800;
+      letter-spacing: .075em;
+      line-height: 1.15;
+    }
+    .brand-name small {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255,255,255,.62);
+      font-family: var(--body);
+      font-size: .58rem;
+      font-weight: 600;
+      letter-spacing: .19em;
+    }
+    .nav-links { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 34px); }
+    .nav-links a {
+      color: rgba(255,255,255,.78);
+      font-size: .8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .nav-links a:hover { color: white; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .lang-switch-btn {
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,.32);
+      background: transparent;
+      color: white;
+      font-size: .75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .lang-switch-btn:hover { background: rgba(255,255,255,.12); }
+    .discord-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 39px;
+      padding: 0 17px;
+      background: var(--red);
+      color: white;
+      text-decoration: none;
+      font-size: .77rem;
+      font-weight: 800;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .discord-link:hover { background: var(--red-dark); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 760px;
+      min-height: min(850px, 100svh);
+      display: flex;
+      align-items: flex-end;
+      padding: 170px max(5vw, calc((100vw - var(--content)) / 2)) 94px;
+      color: white;
+      background: #25292c;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image: url("https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=2200&q=85");
+      background-size: cover;
+      background-position: center 52%;
+      filter: saturate(.68);
+      transform: scale(1.015);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(13,16,18,.88) 0%, rgba(13,16,18,.58) 48%, rgba(13,16,18,.14) 100%),
+        linear-gradient(0deg, rgba(13,16,18,.72) 0%, transparent 62%);
+    }
+    .hero-content { width: min(100%, var(--content)); margin: 0 auto; }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 25px;
+      color: rgba(255,255,255,.82);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .hero-meta::before { content: ""; width: 34px; height: 3px; background: var(--red); }
+    .hero h1 {
+      max-width: 900px;
+      font-family: var(--display);
+      font-size: clamp(3.3rem, 9vw, 7.8rem);
+      line-height: .89;
+      letter-spacing: -.085em;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .hero h1 span { display: block; color: #e4e0d8; }
+    .hero-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 42px;
+      margin-top: 36px;
+      max-width: 980px;
+    }
+    .hero-description {
+      max-width: 570px;
+      color: rgba(255,255,255,.82);
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      line-height: 1.75;
+    }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      min-height: 52px;
+      padding: 0 21px;
+      font-size: .8rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+    }
+    .button-primary { background: var(--red); color: white; border: 1px solid var(--red); }
+    .button-primary:hover { background: var(--red-dark); border-color: var(--red-dark); transform: translateY(-2px); }
+    .button-outline { border: 1px solid rgba(255,255,255,.5); color: white; background: rgba(20,23,25,.2); }
+    .button-outline:hover { background: white; border-color: white; color: var(--ink); transform: translateY(-2px); }
+    .button .arrow { font-size: 1rem; font-weight: 400; }
+
+    /* Main content */
+    .content-section { width: min(100% - 10vw, var(--content)); margin: 0 auto; padding: 112px 0; }
+    .section-heading {
+      display: grid;
+      grid-template-columns: minmax(180px, .7fr) 1.3fr;
+      gap: 50px;
+      align-items: start;
+      margin-bottom: 55px;
+    }
+    .eyebrow { padding-top: 9px; }
+    .section-title {
+      max-width: 760px;
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 5vw, 4.1rem);
+      line-height: 1.04;
+      letter-spacing: -.065em;
+      font-weight: 800;
+    }
+    .section-description {
+      max-width: 700px;
+      margin-top: 20px;
+      color: #646b6e;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    /* World panels */
+    .world-grid {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .world-panel {
+      min-height: 265px;
+      padding: 34px 36px 37px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: transparent;
+      transition: background .25s ease;
+    }
+    .world-panel:hover { background: var(--paper-light); }
+    .world-panel:nth-child(2), .world-panel:nth-child(3) { background: #eae7e0; }
+    .world-panel:nth-child(2):hover, .world-panel:nth-child(3):hover { background: var(--paper-light); }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .panel-number { color: #a3a19a; font-family: var(--display); font-size: .75rem; font-weight: 800; letter-spacing: .1em; }
+    .panel-tag { color: var(--red); font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .panel-title {
+      max-width: 490px;
+      margin-top: 38px;
+      font-family: var(--display);
+      font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+      line-height: 1.12;
+      letter-spacing: -.045em;
+      font-weight: 800;
+    }
+    .panel-description { max-width: 570px; margin-top: 13px; color: #687074; font-size: .92rem; line-height: 1.75; }
+
+    /* Departments */
+    .departments-section { background: var(--ink); color: white; }
+    .departments-inner { width: min(100% - 10vw, var(--content)); margin: 0 auto; padding: 110px 0 120px; }
+    .departments-section .section-heading { margin-bottom: 50px; }
+    .departments-section .eyebrow { color: #e27679; }
+    .departments-section .section-description { color: #aeb5b7; }
+    .department-list { border-top: 1px solid rgba(255,255,255,.2); }
+    .department-row {
+      display: grid;
+      grid-template-columns: 72px minmax(230px, .85fr) 1.15fr 28px;
+      gap: 22px;
+      align-items: center;
+      min-height: 132px;
+      padding: 25px 8px;
+      border-bottom: 1px solid rgba(255,255,255,.17);
+      transition: padding .25s ease, background .25s ease;
+    }
+    .department-row:hover { padding-left: 20px; padding-right: 20px; background: rgba(255,255,255,.035); }
+    .department-index { color: #7e878a; font-family: var(--display); font-size: .75rem; font-weight: 700; }
+    .department-name { font-family: var(--display); font-size: clamp(1.25rem, 2.3vw, 1.75rem); font-weight: 800; letter-spacing: -.045em; }
+    .department-subtitle { margin-top: 6px; color: #9ea7aa; font-size: .78rem; }
+    .department-description { max-width: 560px; color: #b9c0c2; font-size: .9rem; line-height: 1.7; }
+    .department-arrow { color: #d86a6e; font-size: 1.3rem; transition: transform .2s ease; }
+    .department-row:hover .department-arrow { transform: translateX(5px); }
+
+    /* Recruitment */
+    .recruitment-section { background: var(--red); color: white; }
+    .recruitment-inner {
+      width: min(100% - 10vw, var(--content));
+      margin: 0 auto;
+      padding: 86px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 50px;
+    }
+    .recruitment-kicker { margin-bottom: 18px; color: rgba(255,255,255,.75); font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .recruitment-title {
+      max-width: 760px;
+      font-family: var(--display);
+      font-size: clamp(2.3rem, 5vw, 4.2rem);
+      line-height: 1;
+      letter-spacing: -.065em;
+      font-weight: 800;
+    }
+    .recruitment-description { max-width: 680px; margin-top: 20px; color: rgba(255,255,255,.84); font-size: .98rem; line-height: 1.8; }
+    .recruitment-section .button { background: white; border-color: white; color: var(--red-dark); white-space: nowrap; }
+    .recruitment-section .button:hover { background: var(--ink); border-color: var(--ink); color: white; }
+
+    /* FAQ */
+    .faq-section { background: var(--paper-light); }
+    .faq-inner { width: min(100% - 10vw, var(--content)); margin: 0 auto; padding: 110px 0 120px; }
+    .faq-section .section-heading { margin-bottom: 48px; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-item {
+      display: grid;
+      grid-template-columns: minmax(230px, .8fr) 1.2fr;
+      gap: 48px;
+      padding: 27px 5px;
+      border-bottom: 1px solid var(--line);
+    }
+    .faq-item h3 { font-family: var(--display); font-size: 1.04rem; line-height: 1.45; font-weight: 800; letter-spacing: -.025em; }
+    .faq-item p { color: #697175; font-size: .91rem; line-height: 1.8; }
+
+    /* Footer */
+    footer { background: #171a1d; color: #aeb5b7; }
+    .footer-inner {
+      width: min(100% - 10vw, var(--content));
+      min-height: 130px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      flex-wrap: wrap;
+      font-size: .78rem;
+    }
+    .footer-brand { color: white; font-family: var(--display); font-size: .78rem; font-weight: 800; letter-spacing: .1em; }
+    .footer-copy { margin-top: 7px; color: #858e91; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 25px; }
+    .footer-links a { color: #c1c7c8; text-decoration: none; transition: color .2s ease; }
+    .footer-links a:hover { color: white; }
+
+    @media (max-width: 900px) {
+      .site-header { padding: 0 5vw; }
+      .nav-links { gap: 15px; }
+      .nav-links a { font-size: .72rem; }
+      .hero-bottom { align-items: flex-start; flex-direction: column; }
+      .section-heading { grid-template-columns: 1fr; gap: 15px; }
+      .department-row { grid-template-columns: 42px 1fr 24px; }
+      .department-description { grid-column: 2 / 3; }
+      .department-arrow { grid-column: 3; grid-row: 1; }
+      .recruitment-inner { grid-template-columns: 1fr; align-items: start; }
+      .recruitment-inner .button { justify-self: start; }
+    }
+    @media (max-width: 700px) {
+      .site-header { height: 72px; }
+      .brand-name { font-size: .76rem; }
+      .brand-name small { font-size: .5rem; }
+      .nav-links { display: none; }
+      .nav-actions { gap: 7px; }
+      .discord-link { min-height: 35px; padding: 0 10px; font-size: .68rem; }
+      .lang-switch-btn { padding: 8px; font-size: .68rem; }
+      .hero { min-height: 730px; min-height: 94svh; padding: 140px 6vw 65px; }
+      .hero h1 { font-size: clamp(3.1rem, 14vw, 5.3rem); }
+      .hero-meta { font-size: .62rem; letter-spacing: .1em; }
+      .hero-description { font-size: .97rem; }
+      .hero-buttons { width: 100%; }
+      .button { min-height: 49px; padding: 0 15px; font-size: .73rem; }
+      .content-section, .departments-inner, .faq-inner { width: 88%; padding: 78px 0; }
+      .section-heading { margin-bottom: 34px; }
+      .section-title { font-size: clamp(2.15rem, 10vw, 3.3rem); }
+      .section-description { font-size: .93rem; }
+      .world-grid { grid-template-columns: 1fr; }
+      .world-panel { min-height: 220px; padding: 26px 23px; }
+      .panel-title { margin-top: 27px; }
+      .department-row { grid-template-columns: 30px 1fr 18px; gap: 12px; padding: 23px 0; }
+      .department-name { font-size: 1.22rem; }
+      .department-description { font-size: .85rem; }
+      .recruitment-inner { width: 88%; padding: 70px 0; }
+      .recruitment-title { font-size: clamp(2.3rem, 10vw, 3.3rem); }
+      .faq-inner { padding: 78px 0; }
+      .faq-item { grid-template-columns: 1fr; gap: 10px; padding: 23px 2px; }
+      .footer-inner { width: 88%; padding: 30px 0; align-items: flex-start; flex-direction: column; }
+      .footer-links { gap: 17px; }
+      .gate-topline { font-size: .6rem; }
+      .gate-title { font-size: clamp(2.4rem, 12vw, 4rem); }
+      .gate-options { grid-template-columns: 1fr; margin-top: 34px; }
+      .gate-option { min-height: 92px; padding: 18px 12px 18px 0; }
+      .gate-option + .gate-option { border-left: 0; border-top: 1px solid rgba(255,255,255,.2); padding-left: 0; }
+      .gate-option + .gate-option:hover { padding-left: 16px; }
+      .gate-option strong { font-size: 1.35rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="language-gate" role="dialog" aria-modal="true" aria-labelledby="gate-heading">
+    <div class="gate-shell">
+      <div class="gate-topline">
+        <div class="gate-mark">
+          <span class="mark-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Rheinland Roleplay</span>
+        </div>
+        <span>Official website · 2026</span>
+      </div>
+      <div class="gate-main">
+        <p class="gate-kicker">Welcome / Willkommen</p>
+        <h2 id="gate-heading" class="gate-title">Choose how you'd like to <span>experience</span> RHRP.</h2>
+        <p class="gate-subtitle">Select your preferred language to continue.</p>
+        <div class="gate-options">
+          <button type="button" class="gate-option" onclick="selectLanguage('en')">
+            <span><strong>English</strong><small>Continue in English</small></span>
+            <span class="gate-arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="gate-option" onclick="selectLanguage('de')">
+            <span><strong>Deutsch</strong><small>Auf Deutsch fortfahren</small></span>
+            <span class="gate-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="gate-foot">Rheinland Roleplay · Semi-serious German roleplay</p>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a href="#" class="brand" aria-label="Rheinland Roleplay home">
+      <span class="mark-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-name">RHEINLAND ROLEPLAY<small>OFFICIAL WEBSITE</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#world" data-i18n="nav_world">The World</a>
+      <a href="#departments" data-i18n="nav_depts">Departments</a>
+      <a href="#recruitment" data-i18n="nav_recruit">Staff</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" id="current-lang-btn" class="lang-switch-btn" onclick="openLanguageGate()">EN ↓</button>
+      <a href="https://discord.gg/s6PEGkQQEY" target="_blank" rel="noopener noreferrer" class="discord-link" data-i18n="nav_discord">Join Discord</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-meta"><span data-i18n="hero_status">In Active Development · Founding Staff Open</span></div>
+        <h1>Rheinland <span>Roleplay</span></h1>
+        <div class="hero-bottom">
+          <p class="hero-description" data-i18n="hero_desc">A grounded, semi-serious German roleplay experience set across authentic European towns, country roads, and active border checkpoints.</p>
+          <div class="hero-buttons">
+            <a href="https://discord.gg/s6PEGkQQEY" target="_blank" rel="noopener noreferrer" class="button button-primary" data-i18n="cta_discord">Join Official Discord <span class="arrow">↗</span></a>
+            <a href="https://discord.gg/s6PEGkQQEY" target="_blank" rel="noopener noreferrer" class="button button-outline" data-i18n="cta_staff">Apply for Staff <span class="arrow">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="world" class="content-section">
+      <div class="section-heading">
+        <div class="eyebrow" data-i18n="world_eyebrow">The Environment</div>
+        <div>
+          <h2 class="section-title" data-i18n="world_title">Built Around Authentic European Roads</h2>
+          <p class="section-description" data-i18n="world_desc">Inspired by classic emergency and town roleplay experiences, Rheinland Roleplay focuses on believable German architecture, realistic street proportions, and accessible, community-driven gameplay.</p>
+        </div>
+      </div>
+      <div class="world-grid">
+        <article class="world-panel">
+          <div class="panel-top"><span class="panel-tag" data-i18n="card1_tag">Towns &amp; Country Roads</span><span class="panel-number">01</span></div>
+          <div><h3 class="panel-title" data-i18n="card1_title">Realistic German Road Scale</h3><p class="panel-description" data-i18n="card1_desc">Navigate tight European village lanes, regional country highways, and detailed town centers where driving precision and traffic awareness actually matter.</p></div>
+        </article>
+        <article class="world-panel">
+          <div class="panel-top"><span class="panel-tag" data-i18n="card2_tag">Border Operations</span><span class="panel-number">02</span></div>
+          <div><h3 class="panel-title" data-i18n="card2_title">Active Border Checkpoints</h3><p class="panel-description" data-i18n="card2_desc">Experience structured border crossings, vehicle inspections, and cross-border patrol scenarios designed for dynamic interaction between civilians and authorities.</p></div>
+        </article>
+        <article class="world-panel">
+          <div class="panel-top"><span class="panel-tag" data-i18n="card3_tag">Grounded &amp; Accessible</span><span class="panel-number">03</span></div>
+          <div><h3 class="panel-title" data-i18n="card3_title">Semi-Serious Roleplay Balance</h3><p class="panel-description" data-i18n="card3_desc">Serious enough to feel immersive and believable, yet welcoming and fun for players who want to jump in without memorizing complex rulebooks.</p></div>
+        </article>
+        <article class="world-panel">
+          <div class="panel-top"><span class="panel-tag" data-i18n="card4_tag">Bilingual Friendly</span><span class="panel-number">04</span></div>
+          <div><h3 class="panel-title" data-i18n="card4_title">German Atmosphere, English Accessible</h3><p class="panel-description" data-i18n="card4_desc">Authentic German emergency vehicles, signage, and department names paired with clear, English-friendly gameplay so international players feel right at home.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="departments" class="departments-section">
+      <div class="departments-inner">
+        <div class="section-heading">
+          <div class="eyebrow" data-i18n="dept_eyebrow">Roles &amp; Careers</div>
+          <div>
+            <h2 class="section-title" data-i18n="dept_title">Serve the Community or Build Your Life</h2>
+            <p class="section-description" data-i18n="dept_desc">Step into essential German public service departments or shape the local economy as a civilian.</p>
+          </div>
+        </div>
+        <div class="department-list">
+          <article class="department-row">
+            <span class="department-index">01</span>
+            <div><h3 class="department-name">Polizei</h3><p class="department-subtitle" data-i18n="dept1_sub">Law Enforcement &amp; Patrol</p></div>
+            <p class="department-description" data-i18n="dept1_desc">Patrol town streets and country highways, conduct traffic stops, respond to emergencies, and maintain public safety across Rheinland.</p>
+            <span class="department-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="department-row">
+            <span class="department-index">02</span>
+            <div><h3 class="department-name">Feuerwehr &amp; Rettungsdienst</h3><p class="department-subtitle" data-i18n="dept2_sub">Fire Rescue &amp; Emergency Medical</p></div>
+            <p class="department-description" data-i18n="dept2_desc">Respond to road accidents, structural fires, and medical emergencies with coordinated rescue vehicles and equipment.</p>
+            <span class="department-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="department-row">
+            <span class="department-index">03</span>
+            <div><h3 class="department-name">Zoll &amp; Border Control</h3><p class="department-subtitle" data-i18n="dept3_sub">Customs &amp; Checkpoint Security</p></div>
+            <p class="department-description" data-i18n="dept3_desc">Staff border checkpoints, verify travel clearance, inspect cargo, and prevent smuggling along regional crossing points.</p>
+            <span class="department-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="department-row">
+            <span class="department-index">04</span>
+            <div><h3 class="department-name" data-i18n="dept4_sub_title">Civilian &amp; Local Business</h3><p class="department-subtitle" data-i18n="dept4_sub">Commerce, Transport &amp; Everyday Life</p></div>
+            <p class="department-description" data-i18n="dept4_desc">Own vehicles and properties, operate local stores and businesses, work civilian jobs, or create your own story in Rheinland.</p>
+            <span class="department-arrow" aria-hidden="true">↗</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="recruitment" class="recruitment-section">
+      <div class="recruitment-inner">
+        <div>
+          <p class="recruitment-kicker">Rheinland Roleplay · Recruitment</p>
+          <h2 class="recruitment-title" data-i18n="recruit_title">Help Shape RHRP From Day One</h2>
+          <p class="recruitment-description" data-i18n="recruit_desc">Rheinland Roleplay is currently in active development. We are recruiting dedicated community moderators, early testers, and creative contributors to help build a welcoming, well-managed community ahead of launch.</p>
+        </div>
+        <a href="https://discord.gg/s6PEGkQQEY" target="_blank" rel="noopener noreferrer" class="button" data-i18n="cta_staff">Apply for Staff <span class="arrow">↗</span></a>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section">
+      <div class="faq-inner">
+        <div class="section-heading">
+          <div class="eyebrow" data-i18n="faq_eyebrow">Information</div>
+          <div><h2 class="section-title" data-i18n="faq_title">Frequently Asked Questions</h2></div>
+        </div>
+        <div class="faq-list">
+          <article class="faq-item"><h3 data-i18n="faq1_q">What is Rheinland Roleplay (RHRP)?</h3><p data-i18n="faq1_a">Rheinland Roleplay (RHRP) is a semi-serious German roleplay game featuring realistic European towns, country roads, border checkpoints, emergency services, and civilian careers.</p></article>
+          <article class="faq-item"><h3 data-i18n="faq2_q">What games inspire RHRP's gameplay?</h3><p data-i18n="faq2_a">RHRP takes inspiration from popular emergency and town roleplay games like Emergency Hamburg and ERLC, combining realistic German emergency roles with accessible, fun multiplayer gameplay.</p></article>
+          <article class="faq-item"><h3 data-i18n="faq3_q">How can I play or follow RHRP development?</h3><p data-i18n="faq3_a">Rheinland Roleplay is currently in active development. You can join the official RHRP Discord server to follow development updates, view sneak peeks, and get notified when public testing opens.</p></article>
+          <article class="faq-item"><h3 data-i18n="faq4_q">How do I apply to become staff on RHRP?</h3><p data-i18n="faq4_a">Founding staff and community moderation applications are open through our official Discord server and staff application portal. Active, helpful community members are encouraged to apply.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">RHEINLAND ROLEPLAY</div>
+        <p class="footer-copy">© 2026 Rheinland Roleplay (RHRP). All rights reserved.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="https://discord.gg/s6PEGkQQEY" target="_blank" rel="noopener noreferrer" data-i18n="nav_discord">Join Discord</a>
+        <a href="https://discord.gg/s6PEGkQQEY" target="_blank" rel="noopener noreferrer" data-i18n="cta_staff">Apply for Staff</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      en: {
+        nav_world:"The World", nav_depts:"Departments", nav_recruit:"Staff", nav_faq:"FAQ", nav_discord:"Join Discord",
+        hero_status:"In Active Development · Founding Staff Open",
+        hero_desc:"A grounded, semi-serious German roleplay experience set across authentic European towns, country roads, and active border checkpoints.",
+        cta_discord:"Join Official Discord", cta_staff:"Apply for Staff",
+        world_eyebrow:"The Environment", world_title:"Built Around Authentic European Roads",
+        world_desc:"Inspired by classic emergency and town roleplay experiences, Rheinland Roleplay focuses on believable German architecture, realistic street proportions, and accessible, community-driven gameplay.",
+        card1_tag:"Towns & Country Roads", card1_title:"Realistic German Road Scale",
+        card1_desc:"Navigate tight European village lanes, regional country highways, and detailed town centers where driving precision and traffic awareness actually matter.",
+        card2_tag:"Border Operations", card2_title:"Active Border Checkpoints",
+        card2_desc:"Experience structured border crossings, vehicle inspections, and cross-border patrol scenarios designed for dynamic interaction between civilians and authorities.",
+        card3_tag:"Grounded & Accessible", card3_title:"Semi-Serious Roleplay Balance",
+        card3_desc:"Serious enough to feel immersive and believable, yet welcoming and fun for players who want to jump in without memorizing complex rulebooks.",
+        card4_tag:"Bilingual Friendly", card4_title:"German Atmosphere, English Accessible",
+        card4_desc:"Authentic German emergency vehicles, signage, and department names paired with clear, English-friendly gameplay so international players feel right at home.",
+        dept_eyebrow:"Roles & Careers", dept_title:"Serve the Community or Build Your Life",
+        dept_desc:"Step into essential German public service departments or shape the local economy as a civilian.",
+        dept1_sub:"Law Enforcement & Patrol", dept1_desc:"Patrol town streets and country highways, conduct traffic stops, respond to emergencies, and maintain public safety across Rheinland.",
+        dept2_sub:"Fire Rescue & Emergency Medical", dept2_desc:"Respond to road accidents, structural fires, and medical emergencies with coordinated rescue vehicles and equipment.",
+        dept3_sub:"Customs & Checkpoint Security", dept3_desc:"Staff border checkpoints, verify travel clearance, inspect cargo, and prevent smuggling along regional crossing points.",
+        dept4_sub_title:"Civilian & Local Business", dept4_sub:"Commerce, Transport & Everyday Life",
+        dept4_desc:"Own vehicles and properties, operate local stores and businesses, work civilian jobs, or create your own story in Rheinland.",
+        recruit_title:"Help Shape RHRP From Day One",
+        recruit_desc:"Rheinland Roleplay is currently in active development. We are recruiting dedicated community moderators, early testers, and creative contributors to help build a welcoming, well-managed community ahead of launch.",
+        faq_eyebrow:"Information", faq_title:"Frequently Asked Questions",
+        faq1_q:"What is Rheinland Roleplay (RHRP)?",
+        faq1_a:"Rheinland Roleplay (RHRP) is a semi-serious German roleplay game featuring realistic European towns, country roads, border checkpoints, emergency services, and civilian careers.",
+        faq2_q:"What games inspire RHRP's gameplay?",
+        faq2_a:"RHRP takes inspiration from popular emergency and town roleplay games like Emergency Hamburg and ERLC, combining realistic German emergency roles with accessible, fun multiplayer gameplay.",
+        faq3_q:"How can I play or follow RHRP development?",
+        faq3_a:"Rheinland Roleplay is currently in active development. You can join the official RHRP Discord server to follow development updates, view sneak peeks, and get notified when public testing opens.",
+        faq4_q:"How do I apply to become staff on RHRP?",
+        faq4_a:"Founding staff and community moderation applications are open through our official Discord server and staff application portal. Active, helpful community members are encouraged to apply."
+      },
+      de: {
+        nav_world:"Die Welt", nav_depts:"Behörden & Jobs", nav_recruit:"Team", nav_faq:"FAQ", nav_discord:"Discord beitreten",
+        hero_status:"In aktiver Entwicklung · Teammitglieder gesucht",
+        hero_desc:"Ein realistisches, semi-seriöses deutsches Roleplay-Erlebnis in authentischen europäischen Städten, auf Landstraßen und an aktiven Grenzübergängen.",
+        cta_discord:"Offiziellem Discord beitreten", cta_staff:"Als Teammitglied bewerben",
+        world_eyebrow:"Die Spielwelt", world_title:"Authentische europäische Straßen & Städte",
+        world_desc:"Inspiriert von klassischen Einsatz- und Stadt-Roleplay-Spielen setzt Rheinland Roleplay auf glaubwürdige deutsche Architektur, realistische Straßenbreiten und zugängliches Gameplay.",
+        card1_tag:"Städte & Landstraßen", card1_title:"Realistische deutsche Straßenmaße",
+        card1_desc:"Fahre durch enge europäische Dorfstraßen, über regionale Landstraßen und durch detaillierte Ortskerne, in denen präzises Fahren wirklich zählt.",
+        card2_tag:"Grenzkontrollen", card2_title:"Aktive Grenzübergänge",
+        card2_desc:"Erlebe strukturierte Grenzkontrollen, Fahrzeugüberprüfungen und Streifenfahrten für dynamische Interaktionen zwischen Zivilisten und Behörden.",
+        card3_tag:"Realistisch & Zugänglich", card3_title:"Semi-seriöse Roleplay-Balance",
+        card3_desc:"Realistisch genug für echte Atmosphäre, aber gleichzeitig einsteigerfreundlich und unterhaltsam, ohne endlose Regelwerke auswendig lernen zu müssen.",
+        card4_tag:"Zweisprachig freundlich", card4_title:"Deutsche Atmosphäre, international spielbar",
+        card4_desc:"Authentische deutsche Einsatzfahrzeuge, Beschilderungen und Behördennamen kombiniert mit einer leicht verständlichen Benutzeroberfläche.",
+        dept_eyebrow:"Rollen & Karrieren", dept_title:"Diene der Gemeinschaft oder baue dir ein Leben auf",
+        dept_desc:"Übernimm Verantwortung bei deutschen Einsatzkräften oder gestalte als Zivilist das tägliche Leben.",
+        dept1_sub:"Strafverfolgung & Streifendienst", dept1_desc:"Bestreife Stadtstraßen und Landstraßen, führe Verkehrskontrollen durch, reagiere auf Notrufe und sorge für Sicherheit in Rheinland.",
+        dept2_sub:"Brandschutz & Notfallmedizin", dept2_desc:"Rücke zu Verkehrsunfällen, Bränden und medizinischen Notfällen mit koordinierten Einsatzfahrzeugen und Ausrüstung aus.",
+        dept3_sub:"Zollabfertigung & Grenzsicherung", dept3_desc:"Besetze Grenzübergänge, kontrolliere Papiere und Fracht und verhindere Schmuggel an den regionalen Kontrollstellen.",
+        dept4_sub_title:"Zivilisten & Gewerbe", dept4_sub:"Handel, Transport & Alltag",
+        dept4_desc:"Besitze eigene Fahrzeuge und Immobilien, führe lokale Geschäfte, gehe zivilen Berufen nach oder schreibe deine eigene Geschichte in Rheinland.",
+        recruit_title:"Gestalte RHRP von Anfang an mit",
+        recruit_desc:"Rheinland Roleplay befindet sich derzeit in aktiver Entwicklung. Wir suchen engagierte Moderatoren, frühe Tester und kreative Unterstützer für den Aufbau unserer Community.",
+        faq_eyebrow:"Informationen", faq_title:"Häufig gestellte Fragen",
+        faq1_q:"Was ist Rheinland Roleplay (RHRP)?",
+        faq1_a:"Rheinland Roleplay (RHRP) ist ein semi-seriöses deutsches Roleplay-Spiel mit realistischen europäischen Städten, Landstraßen, Grenzübergängen, Einsatzkräften und zivilen Berufen.",
+        faq2_q:"Welche Spiele inspirieren das Gameplay von RHRP?",
+        faq2_a:"RHRP ist von beliebten Einsatz- und Stadt-Roleplay-Spielen wie Emergency Hamburg und ERLC inspiriert und verbindet realistische deutsche Einsatzrollen mit unterhaltsamem Multiplayer-Gameplay.",
+        faq3_q:"Wie kann ich RHRP spielen oder die Entwicklung verfolgen?",
+        faq3_a:"Rheinland Roleplay befindet sich aktuell in aktiver Entwicklung. Tritt unserem offiziellen Discord-Server bei, um Updates und Einblicke zu erhalten und keinen Teststart zu verpassen.",
+        faq4_q:"Wie kann ich mich für das RHRP-Team bewerben?",
+        faq4_a:"Bewerbungen für Moderatoren und frühe Teamrollen sind über unseren offiziellen Discord-Server und das Bewerbungsformular geöffnet."
+      }
+    };
+
+    function selectLanguage(lang) {
+      const dict = translations[lang];
+      if (!dict) return;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.getAttribute("data-i18n");
+        if (Object.prototype.hasOwnProperty.call(dict, key)) {
+          element.textContent = dict[key];
+        }
+      });
+      document.getElementById("current-lang-btn").textContent = lang === "de" ? "DE ↓" : "EN ↓";
+      document.getElementById("language-gate").classList.add("hidden");
+    }
+
+    function openLanguageGate() {
+      document.getElementById("language-gate").classList.remove("hidden");
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (event) => {
+        const target = document.querySelector(anchor.getAttribute("href"));
+        if (target) {
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
